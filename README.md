@@ -409,28 +409,28 @@ sequenceDiagram
     participant A as Express API
     participant D as MongoDB
 
-    U->>A: POST /api/auth/register { name, email, password }
-    A->>A: Zod validates input; bcrypt hashes password
-    A->>D: Create User (role = "engineer" assigned server-side)
+    U->>A: POST /api/auth/register
+    A->>A: Validate input with Zod and hash password with bcrypt
+    A->>D: Create User, role engineer assigned server-side
     D-->>A: User document
-    A-->>U: 201 { data: { user, token } }
+    A-->>U: 201 with user and token
 
-    Note over U: Client stores token in localStorage ("opspulse_jwt_token")
+    Note over U: Client stores token in localStorage as opspulse_jwt_token
 
-    U->>A: POST /api/auth/login { email, password }
-    A->>D: Find user by email (select +passwordHash)
+    U->>A: POST /api/auth/login
+    A->>D: Find user by email, select passwordHash
     D-->>A: User
-    A->>A: bcrypt.compare(password, hash)
-    A-->>U: 200 { data: { user, token } }
+    A->>A: Compare password with bcrypt
+    A-->>U: 200 with user and token
 
-    U->>A: GET /api/auth/me  (Authorization: Bearer <token>)
-    A->>A: requireAuth verifies JWT (HS256), loads user
-    A-->>U: 200 { data: { user } }
+    U->>A: GET /api/auth/me with Bearer token
+    A->>A: Verify JWT with HS256 and load user
+    A-->>U: 200 with current user
 
-    U->>A: POST /api/incidents  (Bearer <token>)
-    A->>A: requireAuth → requireRole("engineer")
+    U->>A: POST /api/incidents with Bearer token
+    A->>A: requireAuth then requireRole engineer
     A->>D: Insert incident
-    A-->>U: 201 { data: { incident } }
+    A-->>U: 201 with incident
 ```
 
 **Key points**
