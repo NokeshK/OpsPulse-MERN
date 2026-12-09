@@ -140,7 +140,7 @@ cd ../frontend && npm install
 
 ## Running the Application
 
-### Start the Backend API (Port `5000`)
+### Start the Backend API (Port `5001`)
 
 ```bash
 cd backend
