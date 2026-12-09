@@ -1,5 +1,10 @@
 import { useId } from 'react';
 import { RotateCcw } from 'lucide-react';
+import {
+  INCIDENT_SEVERITY_OPTIONS,
+  INCIDENT_SORT_OPTIONS,
+  INCIDENT_STATUS_OPTIONS,
+} from '../constants/domainOptions.js';
 
 export function IncidentFilters({ filters, services, onChange, onReset }) {
   const qId = useId();
@@ -38,10 +43,11 @@ export function IncidentFilters({ filters, services, onChange, onReset }) {
           >
             <option value="all">All statuses</option>
             <option value="active">Active (Open)</option>
-            <option value="investigating">Investigating</option>
-            <option value="identified">Identified</option>
-            <option value="monitoring">Monitoring</option>
-            <option value="resolved">Resolved</option>
+            {INCIDENT_STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -54,10 +60,11 @@ export function IncidentFilters({ filters, services, onChange, onReset }) {
             onChange={(e) => onChange({ severity: e.target.value, page: 1 })}
           >
             <option value="all">All severities</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
+            {INCIDENT_SEVERITY_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -86,9 +93,11 @@ export function IncidentFilters({ filters, services, onChange, onReset }) {
             value={filters.sort}
             onChange={(e) => onChange({ sort: e.target.value, page: 1 })}
           >
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="severity">Highest severity</option>
+            {INCIDENT_SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
         </div>
 

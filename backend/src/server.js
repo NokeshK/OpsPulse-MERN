@@ -2,6 +2,7 @@ import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
 import { createApp } from './app.js';
 import { seedDatabaseIfEmpty } from './utils/seed.js';
+import { redactError } from './utils/redact.js';
 
 async function startServer() {
   try {
@@ -33,7 +34,7 @@ async function startServer() {
     process.on('SIGINT', () => shutdown('SIGINT'));
     process.on('SIGTERM', () => shutdown('SIGTERM'));
   } catch (error) {
-    console.error('[OpsPulse] Failed to start server:', error);
+    console.error('[OpsPulse] Failed to start server:', redactError(error));
     process.exit(1);
   }
 }

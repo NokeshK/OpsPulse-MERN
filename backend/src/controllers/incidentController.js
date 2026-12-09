@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Incident } from '../models/Incident.js';
 import { Service } from '../models/Service.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
+import { sendSuccess } from '../utils/response.js';
 
 const SEVERITY_WEIGHT = {
   critical: 4,
@@ -10,14 +11,21 @@ const SEVERITY_WEIGHT = {
   low: 1,
 };
 
+const INCIDENT_POPULATE = [
+  { path: 'service', select: 'name slug status category ownerTeam' },
+  { path: 'reporter', select: 'name email role' },
+];
+
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function populateIncidentQuery(query) {
-  return query
-    .populate('service', 'name slug status category ownerTeam')
-    .populate('reporter', 'name email role');
+  return query.populate(INCIDENT_POPULATE);
+}
+
+function populateIncident(doc) {
+  return doc.populate(INCIDENT_POPULATE);
 }
 
 export const listIncidents = asyncHandler(async (req, res) => {
@@ -57,13 +65,18 @@ export const listIncidents = asyncHandler(async (req, res) => {
   let totalMatched;
 
   if (sort === 'severity') {
-    const allMatched = await populateIncidentQuery(Incident.find(filter));
-    allMatched.sort((a, b) => {
+    // Sort by severity weight in memory but only populate the requested page,
+    // so the heavy populate step runs against `limit` docs, not the whole set.
+    const matched = await Incident.find(filter).select('severity createdAt').lean();
+    matched.sort((a, b) => {
       const diff = SEVERITY_WEIGHT[b.severity] - SEVERITY_WEIGHT[a.severity];
       return diff !== 0 ? diff : b.createdAt - a.createdAt;
     });
-    totalMatched = allMatched.length;
-    items = allMatched.slice(skip, skip + limit);
+    totalMatched = matched.length;
+    const pageIds = matched.slice(skip, skip + limit).map((row) => row._id);
+    const docs = await populateIncidentQuery(Incident.find({ _id: { $in: pageIds } }));
+    const byId = new Map(docs.map((doc) => [doc._id.toString(), doc]));
+    items = pageIds.map((id) => byId.get(id.toString())).filter(Boolean);
   } else {
     const sortDir = sort === 'oldest' ? 1 : -1;
     [items, totalMatched] = await Promise.all([
@@ -135,18 +148,15 @@ export const listIncidents = asyncHandler(async (req, res) => {
         avgResolutionMinutes: null,
       };
 
-  res.status(200).json({
-    success: true,
-    data: {
-      incidents: items.map((doc) => doc.toJSON()),
-      pagination: {
-        page,
-        limit,
-        total: totalMatched,
-        totalPages: Math.max(1, Math.ceil(totalMatched / limit)),
-      },
-      stats,
+  sendSuccess(res, {
+    incidents: items.map((doc) => doc.toJSON()),
+    pagination: {
+      page,
+      limit,
+      total: totalMatched,
+      totalPages: Math.max(1, Math.ceil(totalMatched / limit)),
     },
+    stats,
   });
 });
 
@@ -156,10 +166,7 @@ export const getIncidentById = asyncHandler(async (req, res) => {
     throw new AppError('Incident not found', 404, 'INCIDENT_NOT_FOUND');
   }
 
-  res.status(200).json({
-    success: true,
-    data: { incident: incident.toJSON() },
-  });
+  sendSuccess(res, { incident: incident.toJSON() });
 });
 
 export const createIncident = asyncHandler(async (req, res) => {
@@ -189,15 +196,9 @@ export const createIncident = asyncHandler(async (req, res) => {
     ],
   });
 
-  await incident.populate([
-    { path: 'service', select: 'name slug status category ownerTeam' },
-    { path: 'reporter', select: 'name email role' },
-  ]);
+  await populateIncident(incident);
 
-  res.status(201).json({
-    success: true,
-    data: { incident: incident.toJSON() },
-  });
+  sendSuccess(res, { incident: incident.toJSON() }, 201);
 });
 
 export const updateIncident = asyncHandler(async (req, res) => {
@@ -252,15 +253,9 @@ export const updateIncident = asyncHandler(async (req, res) => {
   }
 
   await incident.save();
-  await incident.populate([
-    { path: 'service', select: 'name slug status category ownerTeam' },
-    { path: 'reporter', select: 'name email role' },
-  ]);
+  await populateIncident(incident);
 
-  res.status(200).json({
-    success: true,
-    data: { incident: incident.toJSON() },
-  });
+  sendSuccess(res, { incident: incident.toJSON() });
 });
 
 export const addTimelineEntry = asyncHandler(async (req, res) => {
@@ -290,15 +285,9 @@ export const addTimelineEntry = asyncHandler(async (req, res) => {
   });
 
   await incident.save();
-  await incident.populate([
-    { path: 'service', select: 'name slug status category ownerTeam' },
-    { path: 'reporter', select: 'name email role' },
-  ]);
+  await populateIncident(incident);
 
-  res.status(201).json({
-    success: true,
-    data: { incident: incident.toJSON() },
-  });
+  sendSuccess(res, { incident: incident.toJSON() }, 201);
 });
 
 export const deleteIncident = asyncHandler(async (req, res) => {
@@ -307,8 +296,5 @@ export const deleteIncident = asyncHandler(async (req, res) => {
     throw new AppError('Incident not found', 404, 'INCIDENT_NOT_FOUND');
   }
 
-  res.status(200).json({
-    success: true,
-    data: { deletedId: req.params.id },
-  });
+  sendSuccess(res, { deletedId: req.params.id });
 });

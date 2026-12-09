@@ -1,5 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import { ModalDialog } from './ModalDialog.jsx';
+import { FormError } from './FormError.jsx';
+import { getErrorMessage } from '../utils/getErrorMessage.js';
+import { INCIDENT_STATUS_OPTIONS } from '../constants/domainOptions.js';
 
 export function IncidentDetailModal({
   open,
@@ -42,8 +45,7 @@ export function IncidentDetailModal({
       });
       setMessage('');
     } catch (err) {
-      const detailText = err.details?.map((d) => d.message).join('. ');
-      setError(detailText || err.message || 'Failed to post timeline update');
+      setError(getErrorMessage(err, 'Failed to post timeline update'));
     } finally {
       setSubmitting(false);
     }
@@ -88,11 +90,7 @@ export function IncidentDetailModal({
       {canEdit ? (
         <form onSubmit={handleSubmit} style={{ borderTop: '1px solid #e2e8f0', paddingTop: '1rem' }}>
           <h2 style={{ fontSize: '1rem', marginTop: 0 }}>Post Status Update</h2>
-          {error && (
-            <div className="alert-banner error" role="alert">
-              <span>{error}</span>
-            </div>
-          )}
+          <FormError message={error} />
 
           <div className="field">
             <label htmlFor={statusId}>Transition status</label>
@@ -101,10 +99,11 @@ export function IncidentDetailModal({
               value={nextStatus}
               onChange={(e) => setNextStatus(e.target.value)}
             >
-              <option value="investigating">Investigating</option>
-              <option value="identified">Identified</option>
-              <option value="monitoring">Monitoring</option>
-              <option value="resolved">Resolved</option>
+              {INCIDENT_STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
 

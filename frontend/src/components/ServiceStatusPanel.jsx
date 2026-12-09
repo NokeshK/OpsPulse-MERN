@@ -1,7 +1,9 @@
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
+import { SERVICE_STATUS_OPTIONS } from '../constants/domainOptions.js';
 
 export function ServiceStatusPanel({
   services,
+  loading,
   canEdit,
   onAddService,
   onEditService,
@@ -25,7 +27,11 @@ export function ServiceStatusPanel({
         )}
       </div>
 
-      {services.length === 0 ? (
+      {loading ? (
+        <div className="empty-state" role="status">
+          Loading services…
+        </div>
+      ) : services.length === 0 ? (
         <div className="empty-state">No services registered yet.</div>
       ) : (
         <div className="services-grid">
@@ -86,10 +92,11 @@ export function ServiceStatusPanel({
                         border: '1px solid #cbd5e1',
                       }}
                     >
-                      <option value="operational">Operational</option>
-                      <option value="degraded">Degraded</option>
-                      <option value="outage">Outage</option>
-                      <option value="maintenance">Maintenance</option>
+                      {SERVICE_STATUS_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
                     </select>
                     <button
                       type="button"

@@ -1,3 +1,6 @@
+import { env } from '../config/env.js';
+import { redactError } from '../utils/redact.js';
+
 /**
  * Custom operational error with HTTP status code and machine-readable code.
  */
@@ -59,8 +62,15 @@ export function errorHandler(err, _req, res, _next) {
     message = 'Authentication token is invalid or expired';
   }
 
-  if (statusCode >= 500 && process.env.NODE_ENV !== 'test') {
-    console.error('[OpsPulse API Error]', err);
+  // Never leak internal (non-operational) error details to clients. Only
+  // explicitly constructed AppError messages are considered safe to expose.
+  if (statusCode >= 500 && !(err instanceof AppError)) {
+    message = 'An unexpected error occurred';
+  }
+
+  if (statusCode >= 500 && env.nodeEnv !== 'test') {
+    // Log a redacted view so credentials in connection strings never hit logs.
+    console.error('[OpsPulse API Error]', redactError(err));
   }
 
   res.status(statusCode).json({

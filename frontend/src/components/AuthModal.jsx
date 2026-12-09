@@ -1,6 +1,8 @@
 import { useId, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { ModalDialog } from './ModalDialog.jsx';
+import { FormError } from './FormError.jsx';
+import { getErrorMessage } from '../utils/getErrorMessage.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export function AuthModal({ open, onClose, onSuccess }) {
@@ -36,7 +38,7 @@ export function AuthModal({ open, onClose, onSuccess }) {
       onSuccess(`Signed in as ${user.name}`);
       onClose();
     } catch (err) {
-      setError(err.message || 'Demo sign-in failed');
+      setError(getErrorMessage(err, 'Demo sign-in failed'));
     } finally {
       setSubmitting(false);
     }
@@ -50,7 +52,7 @@ export function AuthModal({ open, onClose, onSuccess }) {
       const user =
         mode === 'login'
           ? await login({ email, password })
-          : await register({ name, email, password, role: 'engineer' });
+          : await register({ name, email, password });
 
       resetForm();
       onSuccess(
@@ -60,8 +62,7 @@ export function AuthModal({ open, onClose, onSuccess }) {
       );
       onClose();
     } catch (err) {
-      const detailText = err.details?.map((d) => d.message).join('. ');
-      setError(detailText || err.message || 'Authentication failed');
+      setError(getErrorMessage(err, 'Authentication failed'));
     } finally {
       setSubmitting(false);
     }
@@ -97,11 +98,7 @@ export function AuthModal({ open, onClose, onSuccess }) {
         </button>
       </div>
 
-      {error && (
-        <div className="alert-banner error" role="alert">
-          <span>{error}</span>
-        </div>
-      )}
+      <FormError message={error} />
 
       <form onSubmit={handleSubmit}>
         {mode === 'register' && (

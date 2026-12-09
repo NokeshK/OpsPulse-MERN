@@ -1,19 +1,29 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
-import { User } from '../models/User.js';
+import { User, DEFAULT_USER_ROLE } from '../models/User.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
+import { sendSuccess } from '../utils/response.js';
+
+/**
+ * Password hash used only to perform a constant-cost comparison when the
+ * email is unknown, so response timing does not reveal whether an account
+ * exists (mitigates user enumeration via timing).
+ */
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync('opspulse-dummy-password', 10);
 
 function signToken(user) {
   return jwt.sign(
     { sub: user._id.toString(), role: user.role, email: user.email },
     env.jwtSecret,
-    { expiresIn: env.jwtExpiresIn }
+    { expiresIn: env.jwtExpiresIn, algorithm: 'HS256' }
   );
 }
 
 export const register = asyncHandler(async (req, res) => {
-  const { name, email, password, role } = req.body;
+  // The role is assigned server-side and never taken from client input, so a
+  // caller cannot self-escalate (e.g. register as an admin or engineer).
+  const { name, email, password } = req.body;
 
   const existing = await User.findOne({ email });
   if (existing) {
@@ -21,16 +31,15 @@ export const register = asyncHandler(async (req, res) => {
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const user = await User.create({ name, email, passwordHash, role });
+  const user = await User.create({
+    name,
+    email,
+    passwordHash,
+    role: DEFAULT_USER_ROLE,
+  });
   const token = signToken(user);
 
-  res.status(201).json({
-    success: true,
-    data: {
-      user: user.toJSON(),
-      token,
-    },
-  });
+  sendSuccess(res, { user: user.toJSON(), token }, 201);
 });
 
 export const login = asyncHandler(async (req, res) => {
@@ -38,6 +47,9 @@ export const login = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({ email }).select('+passwordHash');
   if (!user) {
+    // Perform a dummy comparison so unknown-email responses take a similar
+    // amount of time as wrong-password responses.
+    await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
     throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
   }
 
@@ -48,20 +60,9 @@ export const login = asyncHandler(async (req, res) => {
 
   const token = signToken(user);
 
-  res.status(200).json({
-    success: true,
-    data: {
-      user: user.toJSON(),
-      token,
-    },
-  });
+  sendSuccess(res, { user: user.toJSON(), token });
 });
 
 export const getCurrentUser = asyncHandler(async (req, res) => {
-  res.status(200).json({
-    success: true,
-    data: {
-      user: req.user.toJSON(),
-    },
-  });
+  sendSuccess(res, { user: req.user.toJSON() });
 });

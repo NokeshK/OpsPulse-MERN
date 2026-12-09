@@ -1,5 +1,11 @@
 import { useEffect, useId, useState } from 'react';
 import { ModalDialog } from './ModalDialog.jsx';
+import { FormError } from './FormError.jsx';
+import { getErrorMessage } from '../utils/getErrorMessage.js';
+import {
+  INCIDENT_SEVERITY_OPTIONS,
+  INCIDENT_STATUS_OPTIONS,
+} from '../constants/domainOptions.js';
 
 export function IncidentFormModal({
   open,
@@ -80,8 +86,7 @@ export function IncidentFormModal({
       await onSave(payload, incident?.id);
       onClose();
     } catch (err) {
-      const detailText = err.details?.map((d) => d.message).join('. ');
-      setError(detailText || err.message || 'Unable to save incident');
+      setError(getErrorMessage(err, 'Unable to save incident'));
     } finally {
       setSubmitting(false);
     }
@@ -93,11 +98,7 @@ export function IncidentFormModal({
       onClose={onClose}
       title={isEditing ? 'Edit Incident' : 'Report New Incident'}
     >
-      {error && (
-        <div className="alert-banner error" role="alert">
-          <span>{error}</span>
-        </div>
-      )}
+      <FormError message={error} />
 
       <form onSubmit={handleSubmit}>
         <div className="field">
@@ -141,10 +142,11 @@ export function IncidentFormModal({
               value={severity}
               onChange={(e) => setSeverity(e.target.value)}
             >
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
+              {INCIDENT_SEVERITY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -158,10 +160,11 @@ export function IncidentFormModal({
               value={status}
               onChange={(e) => setStatus(e.target.value)}
             >
-              <option value="investigating">Investigating</option>
-              <option value="identified">Identified</option>
-              <option value="monitoring">Monitoring</option>
-              <option value="resolved">Resolved</option>
+              {INCIDENT_STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
 

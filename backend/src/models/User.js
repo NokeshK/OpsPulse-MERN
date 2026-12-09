@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
+export const USER_ROLES = ['engineer', 'viewer'];
+export const DEFAULT_USER_ROLE = 'engineer';
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -25,8 +28,8 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['engineer', 'viewer'],
-      default: 'engineer',
+      enum: USER_ROLES,
+      default: DEFAULT_USER_ROLE,
     },
   },
   {

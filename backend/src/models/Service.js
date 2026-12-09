@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { slugify } from '../utils/slugify.js';
 
 export const SERVICE_STATUSES = ['operational', 'degraded', 'outage', 'maintenance'];
 export const SERVICE_CATEGORIES = ['api', 'database', 'infrastructure', 'worker', 'frontend'];
@@ -63,10 +64,7 @@ const serviceSchema = new mongoose.Schema(
 
 serviceSchema.pre('validate', function generateSlug(next) {
   if (this.name && !this.slug) {
-    this.slug = this.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
+    this.slug = slugify(this.name);
   }
   next();
 });

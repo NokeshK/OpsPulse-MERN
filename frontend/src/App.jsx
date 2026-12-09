@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
 import { api } from './api/client.js';
+import { getErrorMessage } from './utils/getErrorMessage.js';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { Header } from './components/Header.jsx';
 import { KpiSummary } from './components/KpiSummary.jsx';
@@ -65,7 +66,7 @@ function Dashboard() {
     } catch (err) {
       setBanner({
         type: 'error',
-        text: err.message || 'Failed to load operational telemetry.',
+        text: getErrorMessage(err, 'Failed to load operational telemetry.'),
       });
     } finally {
       setLoading(false);
@@ -111,7 +112,7 @@ function Dashboard() {
       notify('success', `Service status updated to ${nextStatus}.`);
       await fetchData(filters);
     } catch (err) {
-      notify('error', err.message || 'Failed to update service status');
+      notify('error', getErrorMessage(err, 'Failed to update service status'));
     }
   };
 
@@ -129,7 +130,7 @@ function Dashboard() {
       setConfirmDelete(null);
       await fetchData(filters);
     } catch (err) {
-      notify('error', err.message || 'Delete operation failed');
+      notify('error', getErrorMessage(err, 'Delete operation failed'));
       setConfirmDelete(null);
     } finally {
       setDeleting(false);
@@ -246,6 +247,7 @@ function Dashboard() {
         ) : (
           <ServiceStatusPanel
             services={services}
+            loading={loading}
             canEdit={isEngineer}
             onAddService={() => setServiceModalState({ open: true, item: null })}
             onEditService={(svc) => setServiceModalState({ open: true, item: svc })}

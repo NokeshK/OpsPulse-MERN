@@ -1,5 +1,11 @@
 import { useEffect, useId, useState } from 'react';
 import { ModalDialog } from './ModalDialog.jsx';
+import { FormError } from './FormError.jsx';
+import { getErrorMessage } from '../utils/getErrorMessage.js';
+import {
+  SERVICE_STATUS_OPTIONS,
+  SERVICE_CATEGORY_OPTIONS,
+} from '../constants/domainOptions.js';
 
 export function ServiceFormModal({ open, service, onClose, onSave }) {
   const isEditing = Boolean(service);
@@ -57,8 +63,7 @@ export function ServiceFormModal({ open, service, onClose, onSave }) {
       );
       onClose();
     } catch (err) {
-      const detailText = err.details?.map((d) => d.message).join('. ');
-      setError(detailText || err.message || 'Unable to save service');
+      setError(getErrorMessage(err, 'Unable to save service'));
     } finally {
       setSubmitting(false);
     }
@@ -70,11 +75,7 @@ export function ServiceFormModal({ open, service, onClose, onSave }) {
       onClose={onClose}
       title={isEditing ? 'Edit Service' : 'Register Cloud Service'}
     >
-      {error && (
-        <div className="alert-banner error" role="alert">
-          <span>{error}</span>
-        </div>
-      )}
+      <FormError message={error} />
 
       <form onSubmit={handleSubmit}>
         <div className="field">
@@ -97,11 +98,11 @@ export function ServiceFormModal({ open, service, onClose, onSave }) {
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
-              <option value="api">API</option>
-              <option value="database">Database</option>
-              <option value="infrastructure">Infrastructure</option>
-              <option value="worker">Worker</option>
-              <option value="frontend">Frontend</option>
+              {SERVICE_CATEGORY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -112,10 +113,11 @@ export function ServiceFormModal({ open, service, onClose, onSave }) {
               value={status}
               onChange={(e) => setStatus(e.target.value)}
             >
-              <option value="operational">Operational</option>
-              <option value="degraded">Degraded</option>
-              <option value="outage">Outage</option>
-              <option value="maintenance">Maintenance</option>
+              {SERVICE_STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
         </div>

@@ -11,7 +11,6 @@ export const registerSchema = z.object({
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
       'Password must include uppercase, lowercase, and a number'
     ),
-  role: z.enum(['engineer', 'viewer']).optional().default('engineer'),
 });
 
 export const loginSchema = z.object({

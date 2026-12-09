@@ -1,6 +1,8 @@
 import { Service } from '../models/Service.js';
 import { Incident } from '../models/Incident.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
+import { slugify } from '../utils/slugify.js';
+import { sendSuccess } from '../utils/response.js';
 
 export const listServices = asyncHandler(async (_req, res) => {
   const [services, activeCounts] = await Promise.all([
@@ -28,18 +30,12 @@ export const listServices = asyncHandler(async (_req, res) => {
     maintenance: enriched.filter((s) => s.status === 'maintenance').length,
   };
 
-  res.status(200).json({
-    success: true,
-    data: { services: enriched, summary },
-  });
+  sendSuccess(res, { services: enriched, summary });
 });
 
 export const createService = asyncHandler(async (req, res) => {
   const { name, category, ownerTeam, status, endpointUrl, description } = req.body;
-  const slug = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+  const slug = slugify(name);
 
   const existing = await Service.findOne({ slug });
   if (existing) {
@@ -56,12 +52,7 @@ export const createService = asyncHandler(async (req, res) => {
     description,
   });
 
-  res.status(201).json({
-    success: true,
-    data: {
-      service: { ...service.toJSON(), activeIncidents: 0 },
-    },
-  });
+  sendSuccess(res, { service: { ...service.toJSON(), activeIncidents: 0 } }, 201);
 });
 
 export const updateService = asyncHandler(async (req, res) => {
@@ -78,10 +69,14 @@ export const updateService = asyncHandler(async (req, res) => {
   }
 
   if (req.body.name) {
-    service.slug = req.body.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
+    const nextSlug = slugify(req.body.name);
+    if (nextSlug !== service.slug) {
+      const duplicate = await Service.findOne({ slug: nextSlug, _id: { $ne: service._id } });
+      if (duplicate) {
+        throw new AppError(`Service "${req.body.name}" already exists`, 409, 'DUPLICATE_SERVICE');
+      }
+      service.slug = nextSlug;
+    }
   }
 
   await service.save();
@@ -91,12 +86,7 @@ export const updateService = asyncHandler(async (req, res) => {
     status: { $ne: 'resolved' },
   });
 
-  res.status(200).json({
-    success: true,
-    data: {
-      service: { ...service.toJSON(), activeIncidents },
-    },
-  });
+  sendSuccess(res, { service: { ...service.toJSON(), activeIncidents } });
 });
 
 export const deleteService = asyncHandler(async (req, res) => {
@@ -116,8 +106,5 @@ export const deleteService = asyncHandler(async (req, res) => {
 
   await service.deleteOne();
 
-  res.status(200).json({
-    success: true,
-    data: { deletedId: req.params.id },
-  });
+  sendSuccess(res, { deletedId: req.params.id });
 });

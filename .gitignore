@@ -1,9 +1,12 @@
 node_modules/
 dist/
 build/
+
+# Environment secrets — never commit real values (matches any directory level)
 .env
-backend/.env
-frontend/.env
+.env.*
+!.env.example
+
 coverage/
 .DS_Store
 *.log

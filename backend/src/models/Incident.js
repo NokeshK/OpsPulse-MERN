@@ -122,6 +122,7 @@ const incidentSchema = new mongoose.Schema(
 );
 
 incidentSchema.index({ createdAt: -1 });
+incidentSchema.index({ service: 1, status: 1, createdAt: -1 });
 incidentSchema.index({ title: 'text', description: 'text', assignee: 'text' });
 
 export const Incident = mongoose.model('Incident', incidentSchema);

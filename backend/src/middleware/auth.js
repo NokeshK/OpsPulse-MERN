@@ -13,7 +13,8 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
   }
 
   const token = authHeader.slice(7).trim();
-  const payload = jwt.verify(token, env.jwtSecret);
+  // Pin the accepted algorithm so a forged token cannot downgrade/switch it.
+  const payload = jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] });
   const user = await User.findById(payload.sub);
 
   if (!user) {
