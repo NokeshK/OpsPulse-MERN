@@ -585,22 +585,37 @@ All test data is isolated per file and cleaned up between tests; the backend sui
 
 ## 16. Screenshots
 
-> This project has not been deployed. Screenshots should be captured from a local run (start the backend and frontend as described above, then open `http://localhost:5173`).
+> This project has not been deployed. All screenshots below were captured from a local run — backend on `http://localhost:5001` and frontend on `http://localhost:5173`.
 
-Suggested captures to add under `docs/screenshots/`:
+### Incident Dashboard
 
-| Screenshot | Suggested capture | File |
-| --- | --- | --- |
-| Incident Dashboard | KPI summary + incident feed with filters | `docs/screenshots/dashboard.png` |
-| Incident Timeline | Detail modal showing the activity timeline | `docs/screenshots/incident-timeline.png` |
-| Service Registry | Service cards with status badges and active-incident counts | `docs/screenshots/service-registry.png` |
-| Authentication | Sign-in / registration modal | `docs/screenshots/auth-modal.png` |
+KPI summary (active incidents, critical open, service health, and MTTR) with the filterable incident feed.
 
-To embed them once captured:
+![Incident Dashboard](docs/screenshots/incident-dashboard.png)
 
-```markdown
-![Incident Dashboard](docs/screenshots/dashboard.png)
-```
+### Service Health Registry
+
+Monitored cloud services with status badges (Operational / Degraded / Maintenance) and active-incident counts.
+
+![Service Registry](docs/screenshots/service-registry.png)
+
+### Report New Incident
+
+The "Report New Incident" modal for capturing an incident title, impacted service, severity, workflow status, assignee, impact details, and tags.
+
+![Report New Incident](docs/screenshots/report-incident-modal.png)
+
+### Register Cloud Service
+
+The "Register Cloud Service" modal for adding a service with category, operational status, owning team, health endpoint, and description.
+
+![Register Cloud Service](docs/screenshots/register-service-modal.png)
+
+### Create Engineer Account
+
+The authentication modal used to sign in or create an engineer account.
+
+![Create Engineer Account](docs/screenshots/auth-modal.png)
 
 ## 17. Code0 AI Development Experience
 
