@@ -32,8 +32,8 @@ const seededServices = [
     name: 'Auth & Token Gateway',
     category: 'api',
     status: 'operational',
-    owningTeam: 'Platform Security',
-    healthEndpointUrl: 'https://auth.internal.opspulse.dev/health',
+    ownerTeam: 'Platform Security',
+    endpointUrl: 'https://auth.internal.opspulse.dev/health',
     description: 'OAuth2, JWT issuance, and session validation edge service.',
     createdAt: minutesAgo(60 * 24 * 30),
   },
@@ -42,8 +42,8 @@ const seededServices = [
     name: 'Billing Ledger Worker',
     category: 'worker',
     status: 'degraded',
-    owningTeam: 'Payments Engineering',
-    healthEndpointUrl: 'https://worker.internal.opspulse.dev/metrics',
+    ownerTeam: 'Payments Engineering',
+    endpointUrl: 'https://worker.internal.opspulse.dev/metrics',
     description: 'Asynchronous usage metering and invoice reconciliation queue.',
     createdAt: minutesAgo(60 * 24 * 28),
   },
@@ -52,8 +52,8 @@ const seededServices = [
     name: 'Cloud Console Web',
     category: 'frontend',
     status: 'maintenance',
-    owningTeam: 'Developer Experience',
-    healthEndpointUrl: 'https://console.opspulse.dev',
+    ownerTeam: 'Developer Experience',
+    endpointUrl: 'https://console.opspulse.dev',
     description: 'Customer-facing dashboard for cluster and deployment telemetry.',
     createdAt: minutesAgo(60 * 24 * 20),
   },
@@ -62,8 +62,8 @@ const seededServices = [
     name: 'Kubernetes Ingress Mesh',
     category: 'infrastructure',
     status: 'degraded',
-    owningTeam: 'Cloud SRE',
-    healthEndpointUrl: 'https://ingress.internal.opspulse.dev/readyz',
+    ownerTeam: 'Cloud SRE',
+    endpointUrl: 'https://ingress.internal.opspulse.dev/readyz',
     description: 'Multi-zone Envoy ingress controllers and TLS termination.',
     createdAt: minutesAgo(60 * 24 * 15),
   },
@@ -72,8 +72,8 @@ const seededServices = [
     name: 'Primary MongoDB Cluster',
     category: 'database',
     status: 'operational',
-    owningTeam: 'Data Infrastructure',
-    healthEndpointUrl: 'https://db.internal.opspulse.dev/health',
+    ownerTeam: 'Data Infrastructure',
+    endpointUrl: 'https://db.internal.opspulse.dev/health',
     description: 'Three-node replica set backing all operational state.',
     createdAt: minutesAgo(60 * 24 * 40),
   },
@@ -244,7 +244,7 @@ const computeStats = (list) => {
 const activeIncidentCount = (serviceId) =>
   incidents.filter((i) => i.serviceId === serviceId && isOpen(i.status)).length;
 
-const withServiceCounts = (svc) => ({ ...svc, activeIncidentCount: activeIncidentCount(svc.id) });
+const withServiceCounts = (svc) => ({ ...svc, activeIncidents: activeIncidentCount(svc.id) });
 
 let nextServiceSeq = 100;
 const newServiceId = () => `svc-${nextServiceSeq++}`;
@@ -308,8 +308,8 @@ export function createDemoApi() {
         name: body.name,
         category: body.category || 'api',
         status: body.status || 'operational',
-        owningTeam: body.owningTeam || '',
-        healthEndpointUrl: body.healthEndpointUrl || '',
+        ownerTeam: body.ownerTeam || '',
+        endpointUrl: body.endpointUrl || '',
         description: body.description || '',
         createdAt: new Date().toISOString(),
       };
