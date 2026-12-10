@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  // Relative asset paths so the production build works under any base path
-  // (e.g. GitHub Pages project sites served at /OpsPulse-MERN/).
-  base: process.env.VITE_BASE || './',
+export default defineConfig(({ command }) => ({
+  // GitHub Pages project sites are served from /<repo>/ — so production builds
+  // must prefix every asset with the repository base path. Local dev keeps the
+  // plain "/" base. Override with VITE_BASE if the repo is renamed.
+  base: process.env.VITE_BASE || (command === 'build' ? '/OpsPulse-MERN/' : '/'),
   plugins: [react()],
   server: {
     port: 5173,
@@ -20,4 +21,4 @@ export default defineConfig({
     globals: true,
     setupFiles: './src/tests/setup.js',
   },
-});
+}));
