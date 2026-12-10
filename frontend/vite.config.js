@@ -2,6 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
+  // Relative asset paths so the production build works under any base path
+  // (e.g. GitHub Pages project sites served at /OpsPulse-MERN/).
+  base: process.env.VITE_BASE || './',
   plugins: [react()],
   server: {
     port: 5173,

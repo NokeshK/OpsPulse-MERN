@@ -1,4 +1,16 @@
+import { createDemoApi } from './demoApi.js';
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
+// Demo mode: when there is no configured remote API and we are not running on
+// localhost (i.e. the app is hosted on a static host such as GitHub Pages with
+// no Express/MongoDB backend), fall back to a self-contained in-memory API so
+// the deployed site is fully interactive with seeded data.
+const hostname =
+  typeof location !== 'undefined' ? location.hostname : 'localhost';
+const hasRemoteApi = Boolean(import.meta.env.VITE_API_URL);
+const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1';
+export const isDemoMode = !hasRemoteApi && !isLocalHost;
 
 const TOKEN_STORAGE_KEY = 'opspulse_jwt_token';
 
@@ -73,7 +85,7 @@ async function request(path, options = {}) {
   return payload?.data ?? payload;
 }
 
-export const api = {
+const realApi = {
   health: () => request('/health'),
 
   register: (body) =>
@@ -113,3 +125,5 @@ export const api = {
   deleteIncident: (id) =>
     request(`/incidents/${id}`, { method: 'DELETE' }),
 };
+
+export const api = isDemoMode ? createDemoApi() : realApi;
